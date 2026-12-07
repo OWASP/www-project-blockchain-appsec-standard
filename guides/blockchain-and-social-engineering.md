@@ -383,6 +383,42 @@ Gives attackers a direct line for social‑engineering or SIM‑swap attacks
 
 ---
 
+## Address Poisoning and Multi-Chain Memo/Tag Spoofing Mitigations
+
+Beyond phishing links and malicious attachments, attackers routinely exploit
+human address-verification habits across multi-chain transfers:
+
+* **Address Poisoning (Vanity-Prefix Lookalikes):** Attackers monitor public
+  mempools and send dust or zero-value token transfers from lookalike addresses
+  that match the first 4–6 and last 4–6 characters of a victim's frequent
+  counterparty. Users who copy addresses from block-explorer or wallet history
+  without verifying the full string and EIP-55 / Bech32m / Base58Check checksum
+  may inadvertently route funds to the attacker.
+* **Cross-Network Confusion (Same Prefix, Different Chain):** EVM chains share
+  `0x` formatting while non-EVM chains can share visually similar Base58
+  strings, leading users or poorly validated forms to send assets onto an
+  incompatible network.
+* **Destination Tag / Memo Spoofing & Omission:** Networks such as XRP Ledger
+  (`DestinationTag`), Stellar (`Memo`), TON, and Cosmos-based chains rely on
+  secondary routing identifiers for custodial/exchange deposits. Phishing pages
+  or tampered invoices can alter or strip the memo/tag, causing irreversible
+  misrouting even when the base address is valid.
+
+### Engineering Controls for Wallets and dApps
+
+1. **Full-String & Checksum Validation:** Enforce strict chain-specific
+   format and checksum verification (EIP-55 mixed-case checksum for EVM,
+   Bech32/Bech32m for SegWit/Taproot Bitcoin, Base58Check/Ed25519 length checks)
+   rather than regex prefix checks alone.
+2. **Avoid Truncated-Only Confirmation UIs:** Display middle characters or
+   visual checksums/identicons during confirmation and warn when an address
+   appears only in zero-value or dust-inbound history.
+3. **Mandatory Memo/Tag Policy Checks:** Require explicit user confirmation on
+   memo-sensitive networks whenever a destination tag/memo is empty or non-numeric
+   where integers are expected.
+
+---
+
 ## Related Articles
 
 ---
